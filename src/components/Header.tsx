@@ -24,7 +24,7 @@ export function Header({ status, model, onOpenSettings }: Props) {
       <div className={styles.brand}>
         <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={40} height={40} />
         <div>
-          <h1 className={styles.title}>AI Humanizer</h1>
+          <h1 className={styles.title}>AI Humanizer - noahStarRay</h1>
           <p className={styles.tagline}>Turn stiff, AI-sounding text into writing that sounds like you.</p>
         </div>
       </div>
