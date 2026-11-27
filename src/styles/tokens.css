@@ -1,0 +1,65 @@
+/*
+ * Design tokens: every colour, font and size the app uses, as CSS variables.
+ * Components use these names (var(--accent)), never raw colours, so the
+ * whole app changes theme here only.
+ */
+:root {
+  --bg: #f5f3ee;
+  --surface: #ffffff;
+  --surface-2: #fbfaf7;
+  --ink: #1f1c17;
+  --muted: #615b50;
+  --line: #e2ddd2;
+  --line-strong: #cbc3b4;
+  --accent: #1d6b56;
+  --accent-hover: #165443;
+  --accent-soft: #e3f1eb;
+  --on-accent: #ffffff;
+  --mark-bg: #fbe7a1;
+  --mark-line: #b88600;
+  --on-mark: #3a2e00;
+  --add-bg: #d4efdf;
+  --add-ink: #0f5133;
+  --del-bg: #fbe0de;
+  --del-ink: #8e2a22;
+  --warn: #8a5200;
+  --warn-soft: #fdf1dc;
+  --bad: #b3261e;
+  --bad-soft: #fbe4e2;
+  --shadow: 0 1px 2px rgb(31 28 23 / 6%), 0 6px 20px rgb(31 28 23 / 6%);
+  --radius: 14px;
+  --radius-sm: 9px;
+  --f-display: 'Fraunces', 'Iowan Old Style', Georgia, serif;
+  --f-body: 'Atkinson Hyperlegible', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --f-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141311;
+    --surface: #1d1c19;
+    --surface-2: #191815;
+    --ink: #ede9e1;
+    --muted: #aba395;
+    --line: #2f2d28;
+    --line-strong: #46423a;
+    --accent: #6fcfae;
+    --accent-hover: #8edcc0;
+    --accent-soft: #1d382f;
+    --on-accent: #0c1c16;
+    --mark-bg: #4d3d07;
+    --mark-line: #e8bc2e;
+    --on-mark: #fff1c2;
+    --add-bg: #173b29;
+    --add-ink: #a3e6c3;
+    --del-bg: #45201c;
+    --del-ink: #f4aea7;
+    --warn: #f0b45a;
+    --warn-soft: #3a2a10;
+    --bad: #ff8a80;
+    --bad-soft: #3d1a17;
+    --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 6px 20px rgb(0 0 0 / 25%);
+    color-scheme: dark;
+  }
+}

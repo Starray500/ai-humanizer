@@ -1,0 +1,108 @@
+.checks {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 18px;
+  display: grid;
+  gap: 14px;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+}
+
+.head h2 {
+  font-size: 20px;
+}
+
+.head p {
+  color: var(--muted);
+  font-size: 14.5px;
+}
+
+.warnings {
+  margin: 0;
+  padding: 12px 14px 12px 32px;
+  border-radius: var(--radius-sm);
+  background: var(--warn-soft);
+  color: var(--ink);
+  display: grid;
+  gap: 6px;
+}
+
+.warnings li::marker {
+  color: var(--warn);
+}
+
+.ok {
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.table th,
+.table td {
+  text-align: left;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.table thead th {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.table tbody th {
+  font-weight: 700;
+}
+
+.table td {
+  font-family: var(--f-mono);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.help {
+  display: block;
+  font-weight: 400;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.better {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.worse {
+  color: var(--bad);
+  font-weight: 700;
+}
+
+.trend {
+  margin-left: 8px;
+  font-family: var(--f-body);
+  font-size: 12.5px;
+  color: var(--muted);
+}
