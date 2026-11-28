@@ -1,0 +1,392 @@
+/* The Task prompt tool: mode bar, file and result panels, and the report. */
+.tool {
+  display: grid;
+  gap: 18px;
+}
+
+.bar {
+  display: grid;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+
+.intro {
+  max-width: 78ch;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.workspace {
+  display: grid;
+  gap: 18px;
+  align-items: stretch;
+}
+
+@media (min-width: 960px) {
+  .workspace {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.mono {
+  font-family: var(--f-mono);
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 300px;
+}
+
+.live {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 10px 18px;
+  border-top: 1px solid var(--line);
+  background: var(--surface-2);
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.good {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.bad {
+  color: var(--bad);
+  font-weight: 700;
+}
+
+.fields {
+  display: grid;
+  gap: 12px;
+  padding: 14px 18px;
+  border-top: 1px solid var(--line);
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+}
+
+.field label {
+  font-weight: 700;
+  font-size: 14.5px;
+}
+
+.help {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.field textarea {
+  width: 100%;
+  resize: vertical;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-family: var(--f-mono);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.field textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.more summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--accent);
+  padding: 2px 0;
+}
+
+.moreBody {
+  display: grid;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.count {
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--f-body);
+  font-size: 12.5px;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+.headRight {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.ready,
+.notFinal {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ready {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.notFinal {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.file {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--f-mono);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.working {
+  display: grid;
+  gap: 6px;
+  max-width: 44ch;
+  margin: 48px auto 0;
+}
+
+.workingTitle {
+  font-family: var(--f-display);
+  font-size: 20px;
+}
+
+/* ---------- Report ---------- */
+
+.report {
+  display: grid;
+  gap: 16px;
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+
+.reportHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.reportHead h2 {
+  font-size: 20px;
+}
+
+.reportHead p {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 14.5px;
+}
+
+.statusOk,
+.statusBad {
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.statusOk {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.statusBad {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.block {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.block h3 {
+  font-size: 17px;
+}
+
+.sub,
+.muted {
+  color: var(--muted);
+  font-size: 14.5px;
+}
+
+.list {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 4px;
+  font-size: 15px;
+}
+
+.issues {
+  margin: 0;
+  padding: 10px 14px 10px 30px;
+  border-radius: var(--radius-sm);
+  display: grid;
+  gap: 6px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.issuesBad {
+  background: var(--bad-soft);
+}
+
+.issuesBad li::marker {
+  color: var(--bad);
+}
+
+.issuesWarn {
+  background: var(--warn-soft);
+}
+
+.issuesWarn li::marker {
+  color: var(--warn);
+}
+
+.pos {
+  font-family: var(--f-mono);
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-right: 8px;
+  white-space: nowrap;
+}
+
+.kept {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.kept li {
+  display: grid;
+  gap: 2px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--warn);
+  background: var(--surface-2);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 15px;
+}
+
+.kept span {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+}
+
+.table th,
+.table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.table th {
+  font-size: 13px;
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.table code,
+.block code {
+  font-family: var(--f-mono);
+  font-size: 13px;
+  white-space: pre;
+}
+
+.rowBad td {
+  background: var(--bad-soft);
+}
+
+.tag {
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.checklist {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+  font-size: 15px;
+}
+
+.checklist li {
+  display: grid;
+  gap: 2px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+}
+
+.checklist span {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.mapped {
+  background: var(--accent-soft);
+}
+
+.unmapped {
+  background: var(--bad-soft);
+}
+
+.inputIssues summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 14.5px;
+  padding: 2px 0 8px;
+}

@@ -1,5 +1,7 @@
 import { DEFAULT_OPTIONS, LENGTHS, SPELLINGS, STRENGTHS, STYLES, TONES, type Options, type StrengthId, type StyleId } from './prompts';
 import type { Part } from './humanize';
+import { MODES } from './prompt/rules';
+import type { PromptInput } from './prompt/run';
 import { DEFAULT_OLLAMA_URL, isValidUrl } from '../services/ollama';
 
 /*
@@ -11,16 +13,21 @@ export const KEYS = {
   settings: 'ai-humanizer-v1:settings',
   history: 'ai-humanizer-v1:history',
   draft: 'ai-humanizer-v1:draft',
+  prompt: 'ai-humanizer-v1:prompt',
 } as const;
+
+/** The two tools: everyday text (reports, emails, articles) and Olympus task prompts. */
+export type ToolId = 'text' | 'prompt';
 
 export interface Settings {
   url: string;
   /** The model the user picked. Empty = choose the best one installed. */
   model: string;
   options: Options;
+  tool: ToolId;
 }
 
-export const DEFAULT_SETTINGS: Settings = { url: DEFAULT_OLLAMA_URL, model: '', options: DEFAULT_OPTIONS };
+export const DEFAULT_SETTINGS: Settings = { url: DEFAULT_OLLAMA_URL, model: '', options: DEFAULT_OPTIONS, tool: 'text' };
 
 export interface HistoryItem {
   id: string;
@@ -59,7 +66,36 @@ export function reviveOptions(raw: unknown): Options {
 export function reviveSettings(raw: unknown): Settings {
   const s = isObject(raw) ? raw : {};
   const url = str(s.url);
-  return { url: isValidUrl(url) ? url : DEFAULT_OLLAMA_URL, model: str(s.model), options: reviveOptions(s.options) };
+  return {
+    url: isValidUrl(url) ? url : DEFAULT_OLLAMA_URL,
+    model: str(s.model),
+    options: reviveOptions(s.options),
+    tool: s.tool === 'prompt' ? 'prompt' : 'text',
+  };
+}
+
+/** Frozen is the default mode: rewriting a text that already passed is the costliest mistake. */
+export const DEFAULT_PROMPT_INPUT: PromptInput = {
+  file: '',
+  mode: 'frozen',
+  change: '',
+  verdict: '',
+  checklist: '',
+  passing: '',
+  allow: '',
+};
+
+export function revivePromptInput(raw: unknown): PromptInput {
+  const o = isObject(raw) ? raw : {};
+  return {
+    file: str(o.file),
+    mode: oneOf(MODES, o.mode, DEFAULT_PROMPT_INPUT.mode),
+    change: str(o.change),
+    verdict: str(o.verdict),
+    checklist: str(o.checklist),
+    passing: str(o.passing),
+    allow: str(o.allow),
+  };
 }
 
 function revivePart(raw: unknown): Part | null {

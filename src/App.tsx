@@ -8,11 +8,14 @@ import { OptionsBar } from './components/OptionsBar';
 import { ResultPanel, type View } from './components/ResultPanel';
 import { SettingsDialog } from './components/SettingsDialog';
 import { SourcePanel } from './components/SourcePanel';
+import { PromptTool } from './components/prompt/PromptTool';
+import { ToolSwitch } from './components/ToolSwitch';
 import { SAMPLES } from './data/samples';
 import { useHumanizer, type Finished } from './hooks/useHumanizer';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { useOllama, type OllamaStatus } from './hooks/useOllama';
 import { joinParts } from './lib/humanize';
+import { DRAFT_SYSTEM } from './lib/prompt/llm';
 import { systemPrompt, type Options, type StrengthId, type StyleId } from './lib/prompts';
 import { addToHistory, DEFAULT_SETTINGS, KEYS, newId, reviveDraft, reviveHistory, reviveSettings, type HistoryItem } from './lib/storage';
 import { createChat, type OllamaErrorCode } from './services/ollama';
@@ -44,9 +47,9 @@ export function App() {
   const [activeId, setActiveId] = useState<string | null>(null);
   const runMeta = useRef<RunMeta | null>(null);
 
-  const { options } = settings;
+  const { options, tool } = settings;
   // The warm-up reads the same instructions the first rewrite will use, so they're ready in memory.
-  const warmPrompt = useMemo(() => systemPrompt(options), [options]);
+  const warmPrompt = useMemo(() => (tool === 'prompt' ? DRAFT_SYSTEM : systemPrompt(options)), [tool, options]);
   const ollama = useOllama(settings.url, settings.model, warmPrompt);
   const chat = useMemo(() => createChat(settings.url, ollama.model), [settings.url, ollama.model]);
 
@@ -131,42 +134,50 @@ export function App() {
           <HelpBox status={ollama.status} error={ollama.error} onCheck={ollama.check} />
         )}
 
-        <OptionsBar options={options} onChange={setOptions} disabled={busy} />
+        <ToolSwitch value={tool} onChange={(t) => setSettings((s) => ({ ...s, tool: t }))} disabled={busy} />
 
-        <div className={styles.workspace}>
-          <SourcePanel
-            value={draft}
-            onChange={setDraft}
-            onSubmit={start}
-            canSubmit={canRun && hasText}
-            busy={busy}
-            submitLabel={isRepeat ? 'Try again' : 'Humanize'}
-            blockedReason={hasText && !busy ? BLOCKED[ollama.status] : undefined}
-            onExample={() => setDraft(SAMPLES[options.style])}
-          />
-          <ResultPanel
-            run={run}
-            view={view}
-            onViewChange={setView}
-            onStop={runner.stop}
-            onRetry={start}
-            onFix={fixLeftovers}
-            canRun={canRun}
-          />
-        </div>
+        {tool === 'prompt' ? (
+          <PromptTool chat={chat} connected={connected} onError={onError} />
+        ) : (
+          <>
+            <OptionsBar options={options} onChange={setOptions} disabled={busy} />
 
-        {run.phase === 'done' && run.parts.length > 0 && <Checks parts={run.parts} length={options.length} />}
+            <div className={styles.workspace}>
+              <SourcePanel
+                value={draft}
+                onChange={setDraft}
+                onSubmit={start}
+                canSubmit={canRun && hasText}
+                busy={busy}
+                submitLabel={isRepeat ? 'Try again' : 'Humanize'}
+                blockedReason={hasText && !busy ? BLOCKED[ollama.status] : undefined}
+                onExample={() => setDraft(SAMPLES[options.style])}
+              />
+              <ResultPanel
+                run={run}
+                view={view}
+                onViewChange={setView}
+                onStop={runner.stop}
+                onRetry={start}
+                onFix={fixLeftovers}
+                canRun={canRun}
+              />
+            </div>
 
-        <History
-          items={history}
-          activeId={activeId}
-          onOpen={openItem}
-          onDelete={deleteItem}
-          onClear={() => {
-            setHistory([]);
-            setActiveId(null);
-          }}
-        />
+            {run.phase === 'done' && run.parts.length > 0 && <Checks parts={run.parts} length={options.length} />}
+
+            <History
+              items={history}
+              activeId={activeId}
+              onOpen={openItem}
+              onDelete={deleteItem}
+              onClear={() => {
+                setHistory([]);
+                setActiveId(null);
+              }}
+            />
+          </>
+        )}
       </main>
 
       <footer className={styles.footer}>

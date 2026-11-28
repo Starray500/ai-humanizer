@@ -53,6 +53,33 @@ describe('App', () => {
     expect(await screen.findByRole('heading', { name: 'Download an AI model' })).toBeInTheDocument();
   });
 
+  it('checks a task prompt in frozen mode without the AI, and shows the report', async () => {
+    const user = userEvent.setup();
+    const fetchMock = fakeOllama();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: /Task prompt/ }));
+    expect(screen.getByRole('radio', { name: 'Frozen' })).toBeChecked();
+
+    const box = screen.getByRole('textbox', { name: 'Statement file' });
+    await user.click(box);
+    await user.paste(
+      'URL: https://github.com/o/r\nCommit: 1a2b3c4\nTitle: Keep metrics\nType: bugfix\n\nAccepted metrics will not be resent—ever.\n',
+    );
+    expect(screen.getByText('1 problem in your file')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Check' }));
+    const result = screen.getByRole('region', { name: 'Result' });
+    expect(await within(result).findByText(/Accepted metrics will not be resent, ever\./)).toBeInTheDocument();
+    expect(within(result).getByText('Ready')).toBeInTheDocument();
+    const report = screen.getByRole('region', { name: 'Report' });
+    // The replaced character is listed, with its code point.
+    expect(within(report).getAllByText('U+2014').length).toBeGreaterThan(0);
+    // A check needs no AI: the only requests were the model list and the warm-up.
+    expect(fetchMock.mock.calls.filter(([, init]) => init?.body && JSON.parse(String(init.body)).stream)).toHaveLength(0);
+    // The tool and the file are remembered.
+    expect(JSON.parse(localStorage.getItem(KEYS.settings) ?? '{}').tool).toBe('prompt');
+  });
+
   it('loads an example text in one click', async () => {
     const user = userEvent.setup();
     fakeOllama();

@@ -142,13 +142,13 @@ export async function readStream(
 /** A ChatFn that sends messages to a model in Ollama and streams the answer back. */
 export function createChat(baseUrl: string, model: string): ChatFn {
   const url = `${cleanUrl(baseUrl)}/api/chat`;
-  return async ({ messages, temperature, signal, onText }) => {
+  return async ({ messages, temperature, signal, onText, format }) => {
     let res: Response;
     try {
       res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(chatBody(model, messages, temperature)),
+        body: JSON.stringify({ ...chatBody(model, messages, temperature), ...(format ? { format } : {}) }),
         signal,
       });
     } catch (e) {

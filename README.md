@@ -14,6 +14,18 @@ Rewrite stiff, AI-sounding text so it reads like a person wrote it. Reports, ema
 
 Long texts are split into parts of about 300 words. Each part takes about 20–40 seconds with `gemma3:27b` on an M1 Max. Keep the Mac plugged in: on battery it is much slower.
 
+## Task prompt tool
+
+A second tool, for Olympus task prompts (`problem.md`: header lines, one blank line, the body). It follows the house rules in `HUMANIZER_RULES.md`: it edits your draft as little as possible and never writes new prose.
+
+- **Three modes.** _Frozen_ (the default) is for a body that already passed: only deletions, plus one short new sentence or one fragment fix. _Draft_ is for a body that hasn't passed yet: the AI edits sentence by sentence. _Fix_ takes a pasted panel verdict.
+- **The program applies every edit, not the AI.** In frozen and fix mode the AI only names the exact words to delete or replace, so everything else stays byte for byte. In draft mode, a sentence whose edit loses a name, number, formula, list item or qualifier ("only", "too", "at least") goes back to your wording, and the report says why.
+- **Characters and format.** Printable ASCII only, through an explicit table (`N²` becomes `N^2`, never `N2`). Characters not in the table stop the run with their line and column. One line per paragraph, and the header is never changed.
+- **The validator** runs on the input and on the result: word limit (160), banned words, dashes between words, Markdown, links, first person, test leakage, the fact checklist, and frozen-mode limits. A result with a hard failure is marked _Not final_.
+- **The report** lists every change as a before/after pair, every replaced character with its position, the checklist mapping, and anything to check (vague words kept, too many requirements, look-alike letters).
+
+A check with no change asked for needs no AI and works without Ollama.
+
 ## Use it on another computer
 
 The website works anywhere, but the AI runs on the computer you are using. On a new computer:
@@ -35,12 +47,13 @@ npm run deploy     # check, build, and publish to the gh-pages branch
 
 ## How the code is organised
 
-| Folder                   | What's in it                                                                                                                                                                                                                                                            |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/lib/`               | Pure logic, no React: `prompts.ts` (what we ask the model), `humanize.ts` (split → rewrite part by part → polish), `text.ts` (robotic-phrase checker, stats, fact check, splitting, cleaning answers), `diff.ts` (word diff), `storage.ts` (reading saved data safely). |
-| `src/services/ollama.ts` | Talks to Ollama: list models, warm up, stream answers.                                                                                                                                                                                                                  |
-| `src/hooks/`             | `useOllama` (connection and model), `useHumanizer` (a run, as a reducer), `useLocalStorage`.                                                                                                                                                                            |
-| `src/components/`        | The page, one component per part of the screen.                                                                                                                                                                                                                         |
+| Folder                   | What's in it                                                                                                                                                                                                                                                                             |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/lib/`               | Pure logic, no React: `prompts.ts` (what we ask the model), `humanize.ts` (split → rewrite part by part → polish), `text.ts` (robotic-phrase checker, stats, fact check, splitting, cleaning answers), `diff.ts` (word diff), `storage.ts` (reading saved data safely).                  |
+| `src/lib/prompt/`        | The Task prompt tool, also pure logic: `ascii.ts` (the character table), `statement.ts` (header, format, sentences), `validate.ts` (the validator), `guard.ts` (what an edit must keep), `edits.ts` (exact edits), `llm.ts` (what the AI is asked), `run.ts` (one run, start to finish). |
+| `src/services/ollama.ts` | Talks to Ollama: list models, warm up, stream answers.                                                                                                                                                                                                                                   |
+| `src/hooks/`             | `useOllama` (connection and model), `useHumanizer` (a run, as a reducer), `useLocalStorage`.                                                                                                                                                                                             |
+| `src/components/`        | The page, one component per part of the screen.                                                                                                                                                                                                                                          |
 
 The logic talks to the AI through a small `ChatFn` type, so the tests pass a fake AI instead of the real one. Run `npm test` to see every rule in action.
 

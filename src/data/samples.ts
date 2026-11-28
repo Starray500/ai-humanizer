@@ -1,5 +1,14 @@
 import type { StyleId } from '../lib/prompts';
 
+/** A made-up task prompt with typical AI tells (a dash, a banned word, commands, vivid words), for the Task prompt tool. */
+export const PROMPT_SAMPLE = `URL: https://github.com/example/jobrunner
+Commit: 1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b
+Title: Retry failed jobs without running finished ones again
+Type: bugfix
+
+The job runner treats a batch as all or nothing — a failure partway re-runs finished jobs or drops the rest. Reject a job that has no handler, in scheduled batches too. Ensure a job is marked done only once every step has finished; a retried step counts as one step. Temporary failures (timeouts, throttling, 429 and 503) keep the jobs they hit; any other error, including a failed item in a batch reply, fails them. Never run a finished job again.
+`;
+
 /* Typical AI-written texts, one per style, to try the app with one click. */
 export const SAMPLES: Record<StyleId, string> = {
   report: `## Q3 Customer Support Review

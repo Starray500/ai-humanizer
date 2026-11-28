@@ -18,6 +18,8 @@ export interface ChatRequest {
   signal?: AbortSignal;
   /** Called while the answer streams in, with all the text so far. */
   onText?: (soFar: string) => void;
+  /** A JSON schema the answer must follow (Ollama's structured outputs). */
+  format?: object;
 }
 
 export type ChatFn = (req: ChatRequest) => Promise<string>;

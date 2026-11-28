@@ -1,11 +1,14 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import type { RunState } from '../hooks/useHumanizer';
+import { copyText } from '../lib/clipboard';
+import { ERROR_HELP } from '../lib/errorHelp';
 import { changeShare, diffText, type DiffOp } from '../lib/diff';
 import { joinParts, leftovers } from '../lib/humanize';
 import { clock } from '../lib/format';
 import { findRobotic } from '../lib/text';
 import { Button } from './Button';
 import { DiffView } from './DiffView';
+import { Elapsed } from './Elapsed';
 import { CheckIcon, CopyIcon, RefreshIcon, StopIcon, WandIcon } from './icons';
 import { MarkedText } from './MarkedText';
 import styles from './Panel.module.css';
@@ -21,40 +24,6 @@ interface Props {
   onFix: () => void;
   canRun: boolean;
 }
-
-/** Counts the seconds since `startedAt`, once a second. */
-function Elapsed({ startedAt }: { startedAt: number }) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
-  }, []);
-  return <span className={styles.timer}>{clock((now - startedAt) / 1000)}</span>;
-}
-
-/** Copies text to the clipboard, with a fallback for browsers that block the Clipboard API. */
-async function copyText(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    const box = document.createElement('textarea');
-    box.value = text;
-    box.style.position = 'fixed';
-    box.style.opacity = '0';
-    document.body.append(box);
-    box.select();
-    const ok = document.execCommand('copy');
-    box.remove();
-    return ok;
-  }
-}
-
-const ERROR_HELP: Record<string, string> = {
-  down: 'Ollama stopped answering. Check that it is running (see the help box at the top), then try again.',
-  nomodel: 'That AI model is not installed any more. Choose another one in Settings.',
-  timeout: 'Ollama took too long to answer. If your Mac is on battery, plug it in and try again.',
-};
 
 export function ResultPanel({ run, view, onViewChange, onStop, onRetry, onFix, canRun }: Props) {
   const id = useId();
